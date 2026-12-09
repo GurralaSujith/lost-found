@@ -1,4 +1,4 @@
-# RECLAIM – Campus Lost & Found Management System
+# RECLAIM – Lost & Found Management System
 
 RECLAIM is a full-stack campus asset recovery and lost-and-found management platform built with React, Node.js, Express, and MongoDB Atlas. It features role-based access control (RBAC), multi-database MongoDB architecture, JWT authentication, and an administrative moderation dashboard.
 
