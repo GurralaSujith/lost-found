@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Calendar, Tag, DollarSign, ArrowUpRight, ImageOff } from 'lucide-react';
+import { MapPin, Calendar, Tag, DollarSign, ArrowUpRight, User } from 'lucide-react';
+import ItemImage from './ItemImage';
 
 export default function ItemCard({ item, viewMode = 'grid' }) {
   const [imgError, setImgError] = useState(false);
@@ -35,18 +36,11 @@ export default function ItemCard({ item, viewMode = 'grid' }) {
           position: 'relative',
           border: '1px solid var(--border-card)'
         }}>
-          {!imgError && item.imageUrl ? (
-            <img
-              src={item.imageUrl}
-              alt={item.title}
-              onError={() => setImgError(true)}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          ) : (
-            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
-              <ImageOff size={22} />
-            </div>
-          )}
+          <ItemImage
+            src={item.imageUrl}
+            alt={item.title}
+            iconSize={22}
+          />
         </div>
 
         {/* Content */}
@@ -140,25 +134,14 @@ export default function ItemCard({ item, viewMode = 'grid' }) {
         backgroundColor: 'var(--bg-subtle)',
         overflow: 'hidden'
       }}>
-        {!imgError && item.imageUrl ? (
-          <img
-            src={item.imageUrl}
-            alt={item.title}
-            onError={() => setImgError(true)}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              transition: 'transform 0.35s ease'
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.04)'}
-            onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-          />
-        ) : (
-          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
-            <ImageOff size={32} />
-          </div>
-        )}
+        <ItemImage
+          src={item.imageUrl}
+          alt={item.title}
+          iconSize={32}
+          style={{ transition: 'transform 0.35s ease' }}
+          onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.04)'}
+          onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+        />
 
         {/* Floating badges */}
         <div style={{
@@ -235,11 +218,21 @@ export default function ItemCard({ item, viewMode = 'grid' }) {
           justifyContent: 'space-between',
           fontSize: '0.8rem'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)', maxWidth: '170px' }}>
-            <MapPin size={13} style={{ flexShrink: 0 }} />
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {locationName}
-            </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', maxWidth: '175px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)' }}>
+              <MapPin size={13} style={{ flexShrink: 0 }} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {locationName}
+              </span>
+            </div>
+            {item.reportedBy?.name && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-muted)', fontSize: '0.73rem' }}>
+                <User size={11} style={{ flexShrink: 0 }} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {item.reportedBy.name}
+                </span>
+              </div>
+            )}
           </div>
 
           <Link

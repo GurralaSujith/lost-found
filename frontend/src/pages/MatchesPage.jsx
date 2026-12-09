@@ -14,6 +14,7 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { fetchMatches, updateMatchStatus, recalculateMatches } from '../services/api';
+import ItemImage from '../components/ItemImage';
 
 export default function MatchesPage() {
   const [matches, setMatches] = useState([]);
@@ -230,17 +231,13 @@ export default function MatchesPage() {
                     gap: '1rem',
                     alignItems: 'center'
                   }}>
-                    <img
-                      src={lost.imageUrl}
-                      alt={lost.title}
-                      style={{
-                        width: '90px',
-                        height: '90px',
-                        borderRadius: '8px',
-                        objectFit: 'cover',
-                        flexShrink: 0
-                      }}
-                    />
+                    <div style={{ width: '90px', height: '90px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}>
+                      <ItemImage
+                        src={lost.imageUrl}
+                        alt={lost.title}
+                        iconSize={24}
+                      />
+                    </div>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <span className="badge-lost" style={{ marginBottom: '0.35rem' }}>
                         LOST REPORT
@@ -314,17 +311,13 @@ export default function MatchesPage() {
                     gap: '1rem',
                     alignItems: 'center'
                   }}>
-                    <img
-                      src={found.imageUrl}
-                      alt={found.title}
-                      style={{
-                        width: '90px',
-                        height: '90px',
-                        borderRadius: '8px',
-                        objectFit: 'cover',
-                        flexShrink: 0
-                      }}
-                    />
+                    <div style={{ width: '90px', height: '90px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}>
+                      <ItemImage
+                        src={found.imageUrl}
+                        alt={found.title}
+                        iconSize={24}
+                      />
+                    </div>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <span className="badge-found" style={{ marginBottom: '0.35rem' }}>
                         FOUND IN CUSTODY

@@ -21,10 +21,8 @@ export default function ClaimModal({ isOpen, onClose, item, onClaimSubmitted = (
     try {
       setLoading(true);
       setError('');
-      // In production or demo, Sujith is claimant
       const res = await createClaim({
         itemId: item._id,
-        claimantId: '670011223344556677889901',
         evidence,
         proofImageUrl
       });

@@ -22,8 +22,7 @@ import {
 } from '../../services/api';
 import ReportDetailModal from '../../components/admin/ReportDetailModal';
 import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal';
-
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=400&q=80';
+import ItemImage from '../../components/ItemImage';
 
 export default function AdminReports({ defaultType = 'all', pageTitle = 'All Item Reports' }) {
   const [items, setItems] = useState([]);
@@ -401,15 +400,13 @@ export default function AdminReports({ defaultType = 'all', pageTitle = 'All Ite
                     {/* Item Image + Title */}
                     <td style={{ padding: '0.85rem 1rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                        <img
-                          src={item.imageUrl || FALLBACK_IMAGE}
+                        <ItemImage
+                          src={item.imageUrl}
                           alt={item.title}
-                          onError={(e) => { e.target.src = FALLBACK_IMAGE; }}
                           style={{
                             width: '46px',
                             height: '46px',
                             borderRadius: '8px',
-                            objectFit: 'cover',
                             backgroundColor: 'var(--bg-subtle)',
                             flexShrink: 0
                           }}

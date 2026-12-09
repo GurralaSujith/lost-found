@@ -3,8 +3,8 @@ const router = express.Router();
 const adminController = require('../controllers/adminController');
 const { authenticateUser, requireAdmin } = require('../middleware/auth');
 
-// Public or user-facing report creation
-router.post('/reports', adminController.createReport);
+// Authenticated campus users may flag a report for moderation.
+router.post('/reports', authenticateUser, adminController.createReport);
 
 // All Admin-specific endpoints require authentication + admin role
 router.use(authenticateUser);

@@ -1,6 +1,10 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'reclaim-jwt-secret-key-campus-2026';
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error('JWT_SECRET must be configured with at least 32 characters');
+}
 
 /**
  * Middleware to authenticate any valid JWT token
@@ -40,8 +44,24 @@ const authenticateToken = (req, res, next) => {
   }
 };
 
+const optionalAuthenticateToken = (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.split(' ')[1];
+      if (token) {
+        req.user = jwt.verify(token, JWT_SECRET);
+      }
+    }
+  } catch (error) {
+    // Ignore invalid/expired token for optional auth routes
+  }
+  next();
+};
+
 module.exports = {
   authenticateToken,
   authenticateUser: authenticateToken,
+  optionalAuthenticateToken,
   JWT_SECRET
 };

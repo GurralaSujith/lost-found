@@ -1,6 +1,8 @@
 const User = require('../models/User');
 const Item = require('../models/Item');
 const Claim = require('../models/Claim');
+const Category = require('../models/Category');
+const Location = require('../models/Location');
 const AuditLog = require('../models/AuditLog');
 
 // GET /api/users
@@ -58,6 +60,10 @@ exports.getUsers = async (req, res) => {
 // GET /api/users/:id
 exports.getUserById = async (req, res) => {
   try {
+    if (req.user.role !== 'admin' && req.user.id !== req.params.id) {
+      return res.status(403).json({ success: false, message: 'You can only view your own profile' });
+    }
+
     const user = await User.findById(req.params.id).select('-passwordHash -password');
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
@@ -65,11 +71,18 @@ exports.getUserById = async (req, res) => {
 
     const [reports, claims] = await Promise.all([
       Item.find({ reportedBy: user._id })
-        .populate('categoryId')
-        .populate('locationId')
+        .populate({ path: 'categoryId', model: Category })
+        .populate({ path: 'locationId', model: Location })
         .sort({ createdAt: -1 }),
       Claim.find({ claimantId: user._id })
-        .populate('itemId')
+        .populate({
+          path: 'itemId',
+          model: Item,
+          populate: [
+            { path: 'categoryId', model: Category },
+            { path: 'locationId', model: Location }
+          ]
+        })
         .sort({ createdAt: -1 })
     ]);
 

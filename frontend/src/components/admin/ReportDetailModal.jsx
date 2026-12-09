@@ -13,8 +13,7 @@ import {
   ExternalLink,
   ShieldCheck
 } from 'lucide-react';
-
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=800&q=80';
+import ItemImage from '../ItemImage';
 
 export default function ReportDetailModal({
   isOpen,
@@ -24,7 +23,6 @@ export default function ReportDetailModal({
   onStatusChange,
   isUpdating = false
 }) {
-  const [imgSrc, setImgSrc] = useState(item?.imageUrl || FALLBACK_IMAGE);
   const [selectedStatus, setSelectedStatus] = useState(item?.status || 'active');
   const [isEditingStatus, setIsEditingStatus] = useState(false);
 
@@ -118,15 +116,10 @@ export default function ReportDetailModal({
                 alignItems: 'center',
                 justifyContent: 'center'
               }}>
-                <img
-                  src={imgSrc}
+                <ItemImage
+                  src={item.imageUrl}
                   alt={item.title}
-                  onError={() => setImgSrc(FALLBACK_IMAGE)}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover'
-                  }}
+                  style={{ width: '100%', height: '100%' }}
                 />
               </div>
 

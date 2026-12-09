@@ -5,10 +5,10 @@ const { authenticateToken } = require('../middleware/authMiddleware');
 const { requireAdmin } = require('../middleware/adminMiddleware');
 
 // Get all users (used by meta queries, or admin oversight)
-router.get('/', userController.getUsers);
+router.get('/', authenticateToken, requireAdmin, userController.getUsers);
 
 // Get user by id
-router.get('/:id', userController.getUserById);
+router.get('/:id', authenticateToken, userController.getUserById);
 
 // Update user status (Requires admin authorization)
 router.patch('/:id/status', authenticateToken, requireAdmin, userController.updateUserStatus);

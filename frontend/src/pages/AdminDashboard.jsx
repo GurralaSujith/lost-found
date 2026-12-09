@@ -25,6 +25,7 @@ import {
   deleteItem,
   updateReportStatus
 } from '../services/api';
+import ItemImage from '../components/ItemImage';
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'users' | 'items' | 'reports' | 'audit'
@@ -285,7 +286,7 @@ export default function AdminDashboard() {
                 {items.map((item) => (
                   <tr key={item._id} style={{ borderBottom: '1px solid var(--border-card)' }}>
                     <td style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <img src={item.imageUrl} alt="" style={{ width: '36px', height: '36px', borderRadius: '6px', objectFit: 'cover' }} />
+                      <ItemImage src={item.imageUrl} alt={item.title} style={{ width: '36px', height: '36px', borderRadius: '6px' }} />
                       <div>
                         <div style={{ fontWeight: 600 }}>{item.title}</div>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{new Date(item.dateReported).toLocaleDateString()}</div>

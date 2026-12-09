@@ -18,6 +18,7 @@ import {
   Compass
 } from 'lucide-react';
 import { fetchItemStats, fetchFeaturedItems, fetchItems } from '../services/api';
+import ItemImage from '../components/ItemImage';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -331,10 +332,10 @@ export default function Dashboard() {
               }}
             >
               <div style={{ position: 'relative', width: '100%', height: '320px', backgroundColor: 'var(--bg-subtle)' }}>
-                <img
+                <ItemImage
                   src={featuredData.featured.imageUrl}
                   alt={featuredData.featured.title}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  iconSize={40}
                 />
                 <div style={{ position: 'absolute', top: '14px', left: '14px', display: 'flex', gap: '0.5rem' }}>
                   <span className={featuredData.featured.type === 'lost' ? 'badge-lost' : 'badge-found'}>
@@ -421,18 +422,13 @@ export default function Dashboard() {
                     padding: '0.85rem 1rem'
                   }}
                 >
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    style={{
-                      width: '74px',
-                      height: '74px',
-                      borderRadius: '8px',
-                      objectFit: 'cover',
-                      flexShrink: 0,
-                      backgroundColor: 'var(--bg-subtle)'
-                    }}
-                  />
+                  <div style={{ width: '74px', height: '74px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}>
+                    <ItemImage
+                      src={item.imageUrl}
+                      alt={item.title}
+                      iconSize={20}
+                    />
+                  </div>
 
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.2rem' }}>

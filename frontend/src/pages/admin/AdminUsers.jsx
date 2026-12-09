@@ -17,8 +17,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { fetchAdminUsers, fetchUserDetails, updateUserStatus } from '../../services/api';
-
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=400&q=80';
+import ItemImage from '../../components/ItemImage';
 
 export default function AdminUsers() {
   const [users, setUsers] = useState([]);
@@ -518,11 +517,10 @@ export default function AdminUsers() {
                         border: '1px solid var(--border-main)'
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                          <img
-                            src={rep.imageUrl || FALLBACK_IMAGE}
+                          <ItemImage
+                            src={rep.imageUrl}
                             alt={rep.title}
-                            onError={(e) => { e.target.src = FALLBACK_IMAGE; }}
-                            style={{ width: '42px', height: '42px', borderRadius: '8px', objectFit: 'cover' }}
+                            style={{ width: '42px', height: '42px', borderRadius: '8px' }}
                           />
                           <div>
                             <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.88rem' }}>

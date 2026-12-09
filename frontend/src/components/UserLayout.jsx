@@ -7,7 +7,7 @@ import { fetchNotifications, fetchItemStats } from '../services/api';
 
 export default function UserLayout() {
   const [unreadCount, setUnreadCount] = useState(0);
-  const [totalItems, setTotalItems] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
   const [activeScope, setActiveScope] = useState('all');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

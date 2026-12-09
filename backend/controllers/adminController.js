@@ -5,6 +5,8 @@ const Match = require('../models/Match');
 const Report = require('../models/Report');
 const AuditLog = require('../models/AuditLog');
 const Admin = require('../models/Admin');
+const Category = require('../models/Category');
+const Location = require('../models/Location');
 
 // Helper to log audit actions
 const createAuditRecord = async (adminUser, action, targetType, targetId, description, ipAddress = '127.0.0.1') => {
@@ -154,11 +156,18 @@ exports.getUserDetails = async (req, res) => {
 
     const [reports, claims] = await Promise.all([
       Item.find({ reportedBy: user._id })
-        .populate('categoryId')
-        .populate('locationId')
+        .populate({ path: 'categoryId', model: Category })
+        .populate({ path: 'locationId', model: Location })
         .sort({ createdAt: -1 }),
       Claim.find({ claimantId: user._id })
-        .populate('itemId')
+        .populate({
+          path: 'itemId',
+          model: Item,
+          populate: [
+            { path: 'categoryId', model: Category },
+            { path: 'locationId', model: Location }
+          ]
+        })
         .sort({ createdAt: -1 })
     ]);
 
@@ -268,8 +277,8 @@ exports.updateAdminItemStatus = async (req, res) => {
       { status },
       { new: true }
     )
-      .populate('categoryId')
-      .populate('locationId')
+      .populate({ path: 'categoryId', model: Category })
+      .populate({ path: 'locationId', model: Location })
       .populate({ path: 'reportedBy', model: User, select: 'name email' });
 
     if (!updated) {
@@ -308,7 +317,7 @@ exports.getAdminClaims = async (req, res) => {
       .populate({
         path: 'itemId',
         model: Item,
-        populate: [{ path: 'categoryId' }, { path: 'locationId' }]
+        populate: [{ path: 'categoryId', model: Category }, { path: 'locationId', model: Location }]
       })
       .populate({ path: 'claimantId', model: User, select: 'name email phone department studentId' })
       .sort({ createdAt: -1, dateClaimed: -1 });
@@ -327,6 +336,11 @@ exports.getAdminClaims = async (req, res) => {
 exports.updateAdminClaimStatus = async (req, res) => {
   try {
     const { status, comments, reviewNotes } = req.body;
+    const allowedStatuses = ['pending', 'under_review', 'approved', 'rejected', 'returned'];
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: 'A valid claim status is required' });
+    }
+
     const updated = await Claim.findByIdAndUpdate(
       req.params.id,
       {
@@ -343,6 +357,16 @@ exports.updateAdminClaimStatus = async (req, res) => {
 
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Claim not found' });
+    }
+
+    if (status === 'approved' || status === 'returned') {
+      const itemId = updated.itemId?._id || updated.itemId;
+      if (itemId) {
+        await Item.findByIdAndUpdate(itemId, {
+          status: status === 'returned' ? 'returned' : 'claimed',
+          resolutionDate: new Date()
+        });
+      }
     }
 
     await createAuditRecord(
@@ -416,14 +440,14 @@ exports.getReports = async (req, res) => {
  */
 exports.createReport = async (req, res) => {
   try {
-    const { itemId, reportedBy, reason, notes } = req.body;
+    const { itemId, reason, notes } = req.body;
     if (!itemId || !reason) {
       return res.status(400).json({ success: false, message: 'Item ID and reason are required' });
     }
 
     const report = await Report.create({
       itemId,
-      reportedBy: reportedBy || (req.user ? req.user.id : null),
+      reportedBy: req.user.id,
       reason,
       notes: notes || ''
     });

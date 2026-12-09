@@ -20,8 +20,7 @@ import {
 import { fetchAdminStats, deleteAdminItem, updateAdminItemStatus } from '../../services/api';
 import ReportDetailModal from '../../components/admin/ReportDetailModal';
 import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal';
-
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=400&q=80';
+import ItemImage from '../../components/ItemImage';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -269,10 +268,9 @@ export default function AdminDashboard() {
                     <tr key={item._id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                       <td style={{ padding: '0.75rem 0.5rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                          <img
-                            src={item.imageUrl || FALLBACK_IMAGE}
+                          <ItemImage
+                            src={item.imageUrl}
                             alt={item.title}
-                            onError={(e) => { e.target.src = FALLBACK_IMAGE; }}
                             style={{ width: '38px', height: '38px', borderRadius: '8px', objectFit: 'cover', backgroundColor: 'var(--bg-subtle)' }}
                           />
                           <div>

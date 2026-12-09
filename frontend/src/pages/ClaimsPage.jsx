@@ -14,13 +14,14 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { fetchClaims, updateClaimStatus } from '../services/api';
+import ItemImage from '../components/ItemImage';
+import { useAuth } from '../context/AuthContext';
 
 export default function ClaimsPage() {
+  const { isAdmin } = useAuth();
   const [claims, setClaims] = useState([]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
-  const [reviewingClaimId, setReviewingClaimId] = useState(null);
-  const [reviewNotes, setReviewNotes] = useState('');
 
   const loadClaims = async () => {
     try {
@@ -45,15 +46,11 @@ export default function ClaimsPage() {
   const handleStatusChange = async (claimId, newStatus) => {
     try {
       const res = await updateClaimStatus(claimId, {
-        status: newStatus,
-        reviewNotes: reviewNotes || undefined,
-        reviewedBy: '670011223344556677889904' // Officer Aisha
+        status: newStatus
       });
 
       if (res.success) {
         setClaims(prev => prev.map(c => c._id === claimId ? res.claim : c));
-        setReviewingClaimId(null);
-        setReviewNotes('');
       }
     } catch (err) {
       console.error('Failed to update claim:', err);
@@ -82,7 +79,9 @@ export default function ClaimsPage() {
         <div>
           <h1 style={{ fontSize: '2.2rem', lineHeight: 1.15 }}>Claims & Custody Transfers</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginTop: '0.2rem' }}>
-            Administrative tracking of student ownership petitions, identity proof, and custody handovers.
+            {isAdmin
+              ? 'Review ownership petitions, verify evidence, and record custody handovers.'
+              : 'Track the ownership claims you have submitted and their review status.'}
           </p>
         </div>
 
@@ -171,17 +170,13 @@ export default function ClaimsPage() {
                 }}>
                   {/* Left: Item Context */}
                   <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      style={{
-                        width: '76px',
-                        height: '76px',
-                        borderRadius: '8px',
-                        objectFit: 'cover',
-                        backgroundColor: 'var(--bg-subtle)'
-                      }}
-                    />
+                    <div style={{ width: '76px', height: '76px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}>
+                      <ItemImage
+                        src={item.imageUrl}
+                        alt={item.title}
+                        iconSize={22}
+                      />
+                    </div>
                     <div>
                       <div className="label-caps">{item.categoryId?.name}</div>
                       <h3 style={{ fontSize: '1.05rem', lineHeight: 1.25, margin: '0.2rem 0' }}>
@@ -250,62 +245,64 @@ export default function ClaimsPage() {
                   </div>
                 )}
 
-                {/* Review Controls (Staff/Admin Action Drawer) */}
-                <div style={{
-                  paddingTop: '0.85rem',
-                  borderTop: '1px solid var(--border-card)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '0.75rem'
-                }}>
-                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    {claim.status === 'pending' && (
-                      <button
-                        onClick={() => handleStatusChange(claim._id, 'under_review')}
-                        className="btn-secondary"
-                        style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
-                      >
-                        Start Review
-                      </button>
-                    )}
-                    {claim.status !== 'approved' && claim.status !== 'returned' && (
-                      <button
-                        onClick={() => handleStatusChange(claim._id, 'approved')}
-                        className="btn-primary"
-                        style={{ padding: '0.35rem 0.85rem', fontSize: '0.78rem' }}
-                      >
-                        <CheckCircle2 size={13} />
-                        <span>Approve Claim</span>
-                      </button>
-                    )}
-                    {claim.status === 'approved' && (
-                      <button
-                        onClick={() => handleStatusChange(claim._id, 'returned')}
-                        className="btn-primary"
-                        style={{ padding: '0.35rem 0.85rem', fontSize: '0.78rem', backgroundColor: '#0e7490' }}
-                      >
-                        <CheckCircle2 size={13} />
-                        <span>Mark Handed Over to Student</span>
-                      </button>
-                    )}
-                    {claim.status !== 'rejected' && claim.status !== 'returned' && (
-                      <button
-                        onClick={() => handleStatusChange(claim._id, 'rejected')}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: 'var(--lost-text)',
-                          fontSize: '0.78rem',
-                          cursor: 'pointer',
-                          padding: '0.35rem 0.5rem'
-                        }}
-                      >
-                        Decline Claim
-                      </button>
-                    )}
+                {isAdmin && (
+                  <div style={{
+                    paddingTop: '0.85rem',
+                    borderTop: '1px solid var(--border-card)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem'
+                  }}>
+                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      {claim.status === 'pending' && (
+                        <button
+                          onClick={() => handleStatusChange(claim._id, 'under_review')}
+                          className="btn-secondary"
+                          style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
+                        >
+                          Start Review
+                        </button>
+                      )}
+                      {claim.status !== 'approved' && claim.status !== 'returned' && (
+                        <button
+                          onClick={() => handleStatusChange(claim._id, 'approved')}
+                          className="btn-primary"
+                          style={{ padding: '0.35rem 0.85rem', fontSize: '0.78rem' }}
+                        >
+                          <CheckCircle2 size={13} />
+                          <span>Approve Claim</span>
+                        </button>
+                      )}
+                      {claim.status === 'approved' && (
+                        <button
+                          onClick={() => handleStatusChange(claim._id, 'returned')}
+                          className="btn-primary"
+                          style={{ padding: '0.35rem 0.85rem', fontSize: '0.78rem', backgroundColor: '#0e7490' }}
+                        >
+                          <CheckCircle2 size={13} />
+                          <span>Mark Handed Over to Student</span>
+                        </button>
+                      )}
+                      {claim.status !== 'rejected' && claim.status !== 'returned' && (
+                        <button
+                          onClick={() => handleStatusChange(claim._id, 'rejected')}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: 'var(--lost-text)',
+                            fontSize: '0.78rem',
+                            cursor: 'pointer',
+                            padding: '0.35rem 0.5rem'
+                          }}
+                        >
+                          Decline Claim
+                        </button>
+                      )}
+                    </div>
                   </div>
+                  )}
 
                   <Link
                     to={`/items/${item._id}`}
@@ -322,7 +319,6 @@ export default function ClaimsPage() {
                     Examine Case Profile <ArrowUpRight size={14} />
                   </Link>
                 </div>
-              </div>
             );
           })}
         </div>

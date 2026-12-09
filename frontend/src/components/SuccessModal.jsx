@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ArrowRight, Share2, Sparkles } from 'lucide-react';
+import ItemImage from './ItemImage';
 
 export default function SuccessModal({ isOpen, onClose, item }) {
   if (!isOpen || !item) return null;
@@ -58,13 +59,11 @@ export default function SuccessModal({ isOpen, onClose, item }) {
           alignItems: 'center',
           gap: '0.85rem'
         }}>
-          {item.imageUrl && (
-            <img 
-              src={item.imageUrl} 
-              alt={item.title} 
-              style={{ width: '46px', height: '46px', borderRadius: '6px', objectFit: 'cover' }}
-            />
-          )}
+          <ItemImage
+            src={item.imageUrl}
+            alt={item.title}
+            style={{ width: '46px', height: '46px', borderRadius: '6px' }}
+          />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
               {item.type} Report

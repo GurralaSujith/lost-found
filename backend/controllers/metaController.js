@@ -55,7 +55,14 @@ exports.getUserById = async (req, res) => {
 exports.getUserActivity = async (req, res) => {
   try {
     const userId = req.params.id;
+    if (req.user.role !== 'admin' && req.user.id !== userId) {
+      return res.status(403).json({ success: false, message: 'You can only view your own activity' });
+    }
+
     const user = await User.findById(userId).select('-passwordHash');
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
 
     const [reportedItems, claims] = await Promise.all([
       Item.find({ reportedBy: userId })

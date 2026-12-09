@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { 
   PlusCircle, 
   Upload, 
@@ -15,11 +15,15 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { createItem, fetchCategories, fetchLocations } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import SuccessModal from '../components/SuccessModal';
+import ItemImage from '../components/ItemImage';
 
 export default function ReportItem() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const outletContext = useOutletContext() || {};
 
   const initialType = searchParams.get('type') || 'lost';
   const initialTitle = searchParams.get('title') || '';
@@ -36,44 +40,50 @@ export default function ReportItem() {
   const [tags, setTags] = useState('');
   const [estimatedValue, setEstimatedValue] = useState('');
   const [imageUrl, setImageUrl] = useState('');
-  const [contactEmail, setContactEmail] = useState('sujith.gurrala@campus.edu');
-  const [contactPhone, setContactPhone] = useState('+1 (555) 349-8120');
+  const [contactEmail, setContactEmail] = useState(user?.email || '');
+  const [contactPhone, setContactPhone] = useState(user?.phone || '');
 
   // Metadata
   const [categories, setCategories] = useState([]);
   const [locations, setLocations] = useState([]);
+  const [metaLoading, setMetaLoading] = useState(true);
+  const [metaError, setMetaError] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [createdItem, setCreatedItem] = useState(null);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  // Sample photo presets for quick testing convenience
-  const samplePresets = [
-    { label: 'Dell Laptop', url: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=900&q=80' },
-    { label: 'AirPods Case', url: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=900&q=80' },
-    { label: 'Leather Wallet', url: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=80' },
-    { label: 'Backpack', url: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80' },
-    { label: 'Keys / Lanyard', url: 'https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=900&q=80' },
-    { label: 'Calculator', url: 'https://images.unsplash.com/photo-1594980596870-8aa52a78d8cd?auto=format&fit=crop&w=900&q=80' },
-  ];
+  useEffect(() => {
+    if (user) {
+      setContactEmail(prev => prev || user.email || '');
+      setContactPhone(prev => prev || user.phone || '');
+    }
+  }, [user]);
 
   useEffect(() => {
     const loadMeta = async () => {
       try {
+        setMetaLoading(true);
+        setMetaError('');
         const [catRes, locRes] = await Promise.all([
           fetchCategories(),
           fetchLocations()
         ]);
         if (catRes.success) {
-          setCategories(catRes.categories);
-          if (catRes.categories.length > 0) setCategoryId(catRes.categories[0]._id);
+          const list = catRes.categories || [];
+          setCategories(list);
+          if (list.length > 0) setCategoryId(list[0]._id);
         }
         if (locRes.success) {
-          setLocations(locRes.locations);
-          if (locRes.locations.length > 0) setLocationId(locRes.locations[0]._id);
+          const list = locRes.locations || [];
+          setLocations(list);
+          if (list.length > 0) setLocationId(list[0]._id);
         }
       } catch (err) {
         console.error('Error fetching categories/locations:', err);
+        setMetaError('Unable to load categories and campus locations from the server.');
+      } finally {
+        setMetaLoading(false);
       }
     };
     loadMeta();
@@ -81,12 +91,10 @@ export default function ReportItem() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!title.trim() || !description.trim() || !categoryId || !locationId) {
+    if (!title.trim() || !description.trim() || !categoryId || !locationId || !imageUrl.trim()) {
       setError('Please fill in all mandatory fields.');
       return;
     }
-
-    const finalImage = imageUrl.trim() || samplePresets[0].url;
 
     try {
       setLoading(true);
@@ -98,11 +106,11 @@ export default function ReportItem() {
         description: description.trim(),
         categoryId,
         locationId,
-        reportedBy: '670011223344556677889901', // Sujith Gurrala
+        reportedBy: user?._id || undefined,
         color: color.trim(),
         brand: brand.trim(),
         tags: tags ? tags.split(',').map(t => t.trim()) : [],
-        imageUrl: finalImage,
+        imageUrl: imageUrl.trim(),
         estimatedValue: Number(estimatedValue) || 0,
         contactEmail,
         contactPhone,
@@ -113,6 +121,9 @@ export default function ReportItem() {
       if (res.success) {
         setCreatedItem(res.item);
         setShowSuccess(true);
+        if (outletContext.onRefreshNotifications) {
+          outletContext.onRefreshNotifications();
+        }
       } else {
         setError(res.message || 'Failed to submit report.');
       }
@@ -244,6 +255,7 @@ export default function ReportItem() {
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
                   required
+                  disabled={metaLoading || categories.length === 0}
                   style={{
                     width: '100%',
                     padding: '0.75rem',
@@ -254,10 +266,19 @@ export default function ReportItem() {
                     outline: 'none'
                   }}
                 >
+                  {metaLoading && <option value="">Loading categories...</option>}
+                  {!metaLoading && categories.length === 0 && (
+                    <option value="">No categories available</option>
+                  )}
                   {categories.map((c) => (
                     <option key={c._id} value={c._id}>{c.name}</option>
                   ))}
                 </select>
+                {metaError && (
+                  <span style={{ fontSize: '0.75rem', color: 'var(--lost-text)', marginTop: '0.25rem', display: 'block' }}>
+                    {metaError}
+                  </span>
+                )}
               </div>
 
               <div>
@@ -268,6 +289,7 @@ export default function ReportItem() {
                   value={locationId}
                   onChange={(e) => setLocationId(e.target.value)}
                   required
+                  disabled={metaLoading || locations.length === 0}
                   style={{
                     width: '100%',
                     padding: '0.75rem',
@@ -278,8 +300,14 @@ export default function ReportItem() {
                     outline: 'none'
                   }}
                 >
+                  {metaLoading && <option value="">Loading locations...</option>}
+                  {!metaLoading && locations.length === 0 && (
+                    <option value="">No campus locations available</option>
+                  )}
                   {locations.map((loc) => (
-                    <option key={loc._id} value={loc._id}>{loc.name} ({loc.building})</option>
+                    <option key={loc._id} value={loc._id}>
+                      {loc.building ? `${loc.name} (${loc.building})` : loc.name}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -438,9 +466,10 @@ export default function ReportItem() {
               </label>
               <input
                 type="url"
+                required
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://images.unsplash.com/... or paste image link"
+                placeholder="Paste a publicly accessible image URL"
                 style={{
                   width: '100%',
                   padding: '0.75rem',
@@ -452,32 +481,6 @@ export default function ReportItem() {
                 }}
               />
 
-              {/* Sample Presets for Testing Convenience */}
-              <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.35rem' }}>
-                  Quick test image presets (one-click insert):
-                </span>
-                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                  {samplePresets.map((preset, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setImageUrl(preset.url)}
-                      style={{
-                        padding: '0.25rem 0.55rem',
-                        borderRadius: '6px',
-                        border: '1px solid var(--border-card)',
-                        backgroundColor: imageUrl === preset.url ? 'var(--sage-accent)' : 'var(--bg-subtle)',
-                        fontSize: '0.74rem',
-                        cursor: 'pointer',
-                        fontWeight: imageUrl === preset.url ? 700 : 500
-                      }}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
 
             {/* Live Visual Preview */}
@@ -489,11 +492,10 @@ export default function ReportItem() {
                 backgroundColor: 'var(--bg-subtle)',
                 textAlign: 'center'
               }}>
-                <img
+                <ItemImage
                   src={imageUrl}
                   alt="Preview"
-                  style={{ width: '100%', height: '170px', objectFit: 'cover' }}
-                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  style={{ width: '100%', height: '170px' }}
                 />
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', padding: '0.3rem', display: 'block' }}>
                   Live visual preview

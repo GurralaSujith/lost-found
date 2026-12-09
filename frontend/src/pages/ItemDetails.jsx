@@ -19,6 +19,7 @@ import {
   Building
 } from 'lucide-react';
 import { fetchItemById } from '../services/api';
+import ItemImage from '../components/ItemImage';
 import ClaimModal from '../components/ClaimModal';
 import ReportDisputeModal from '../components/ReportDisputeModal';
 
@@ -132,15 +133,13 @@ export default function ItemDetails() {
               position: 'relative',
               boxShadow: '0 4px 14px rgba(0,0,0,0.04)'
             }}>
-              <img
-                src={item.imageUrl}
-                alt={item.title}
-                style={{
-                  width: '100%',
-                  height: '420px',
-                  objectFit: 'cover'
-                }}
-              />
+              <div style={{ width: '100%', height: '420px' }}>
+                <ItemImage
+                  src={item.imageUrl}
+                  alt={item.title}
+                  iconSize={48}
+                />
+              </div>
               <div style={{ position: 'absolute', top: '14px', left: '14px', display: 'flex', gap: '0.4rem' }}>
                 <span className={isLost ? 'badge-lost' : 'badge-found'} style={{ fontSize: '0.8rem', padding: '0.3rem 0.75rem' }}>
                   {isLost ? 'LOST ITEM' : 'FOUND ITEM'}
@@ -411,10 +410,10 @@ export default function ItemDetails() {
                   </div>
 
                   <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center', marginBottom: '0.85rem' }}>
-                    <img
+                    <ItemImage
                       src={matchedCounterpart.imageUrl}
                       alt={matchedCounterpart.title}
-                      style={{ width: '60px', height: '60px', borderRadius: '8px', objectFit: 'cover' }}
+                      style={{ width: '60px', height: '60px', borderRadius: '8px' }}
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <h4 style={{ fontSize: '0.98rem', marginBottom: '0.2rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

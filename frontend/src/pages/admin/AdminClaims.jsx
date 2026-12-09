@@ -13,8 +13,6 @@ import {
 } from 'lucide-react';
 import { fetchAdminClaims, updateAdminClaimStatus } from '../../services/api';
 
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=400&q=80';
-
 export default function AdminClaims() {
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(true);

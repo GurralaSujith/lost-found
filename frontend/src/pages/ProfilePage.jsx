@@ -16,24 +16,33 @@ import {
   Clock
 } from 'lucide-react';
 import { fetchUserActivity } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import ItemImage from '../components/ItemImage';
 
 export default function ProfilePage() {
+  const { user } = useAuth();
   const [activity, setActivity] = useState(null);
   const [activeTab, setActiveTab] = useState('reported'); // 'reported' | 'claims'
   const [loading, setLoading] = useState(true);
-
-  // Default active user is Sujith Gurrala
-  const currentUserId = '670011223344556677889901';
+  const [error, setError] = useState('');
+  const currentUserId = user?._id;
 
   const loadUserData = async () => {
+    if (!currentUserId) {
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
+      setError('');
       const res = await fetchUserActivity(currentUserId);
       if (res.success) {
         setActivity(res);
       }
     } catch (err) {
       console.error('Failed to load user profile activity:', err);
+      setError(err.response?.data?.message || 'Unable to load your profile activity.');
     } finally {
       setLoading(false);
     }
@@ -41,7 +50,15 @@ export default function ProfilePage() {
 
   useEffect(() => {
     loadUserData();
-  }, []);
+  }, [currentUserId]);
+
+  const profileUser = activity?.user || user;
+  const initials = (profileUser?.name || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
 
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '1.75rem 1.5rem 4rem' }}>
@@ -69,7 +86,7 @@ export default function ProfilePage() {
             boxShadow: '0 4px 12px rgba(15, 45, 30, 0.25)',
             flexShrink: 0
           }}>
-            SG
+            {initials}
           </div>
 
           {/* User Details */}
@@ -77,26 +94,26 @@ export default function ProfilePage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.25rem' }}>
               <span className="badge-found">VERIFIED CAMPUS MEMBER</span>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                {activity?.user?.studentId || 'STU-2024-8841'}
+                {profileUser?.studentId || 'Campus member'}
               </span>
             </div>
 
             <h1 style={{ fontSize: '2rem', lineHeight: 1.15, marginBottom: '0.4rem' }}>
-              {activity?.user?.name || 'Sujith Gurrala'}
+              {profileUser?.name || 'Your profile'}
             </h1>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Building size={14} color="var(--forest-green)" />
-                <span>{activity?.user?.department || 'Computer Science & Engineering'}</span>
+                <span>{profileUser?.department || 'Department not provided'}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Mail size={14} />
-                <span>{activity?.user?.email || 'sujith.gurrala@campus.edu'}</span>
+                <span>{profileUser?.email || 'Email not provided'}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Phone size={14} />
-                <span>{activity?.user?.phone || '+1 (555) 349-8120'}</span>
+                <span>{profileUser?.phone || 'Phone not provided'}</span>
               </div>
             </div>
           </div>
@@ -169,6 +186,10 @@ export default function ProfilePage() {
           <RefreshCw size={26} className="animate-spin" style={{ margin: '0 auto 0.5rem' }} />
           <p>Querying profile records from MongoDB Atlas...</p>
         </div>
+      ) : error ? (
+        <div className="reclaim-card" role="alert" style={{ padding: '1.25rem', color: 'var(--lost-text)' }}>
+          {error}
+        </div>
       ) : activeTab === 'reported' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {activity?.reportedItems?.length === 0 ? (
@@ -190,16 +211,10 @@ export default function ProfilePage() {
                   padding: '1rem 1.25rem'
                 }}
               >
-                <img
+                <ItemImage
                   src={item.imageUrl}
                   alt={item.title}
-                  style={{
-                    width: '70px',
-                    height: '70px',
-                    borderRadius: '8px',
-                    objectFit: 'cover',
-                    flexShrink: 0
-                  }}
+                  style={{ width: '70px', height: '70px', borderRadius: '8px', flexShrink: 0 }}
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.2rem' }}>
@@ -254,16 +269,10 @@ export default function ProfilePage() {
                   padding: '1rem 1.25rem'
                 }}
               >
-                <img
+                <ItemImage
                   src={claim.itemId?.imageUrl}
                   alt={claim.itemId?.title}
-                  style={{
-                    width: '70px',
-                    height: '70px',
-                    borderRadius: '8px',
-                    objectFit: 'cover',
-                    flexShrink: 0
-                  }}
+                  style={{ width: '70px', height: '70px', borderRadius: '8px', flexShrink: 0 }}
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.2rem' }}>

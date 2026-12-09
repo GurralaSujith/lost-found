@@ -113,6 +113,7 @@ exports.login = async (req, res) => {
     const userMatch = await User.findOne({
       $or: [
         { email: { $regex: new RegExp(`^${escaped}$`, 'i') } },
+        { username: { $regex: new RegExp(`^${escaped}$`, 'i') } },
         { studentId: { $regex: new RegExp(`^${escaped}$`, 'i') } },
         { phone: identifier },
         { name: { $regex: new RegExp(`^${escaped}$`, 'i') } }
@@ -121,15 +122,9 @@ exports.login = async (req, res) => {
 
     if (userMatch) {
       // Verify user password
-      let isPasswordValid = false;
-      if (userMatch.passwordHash) {
-        isPasswordValid = await bcrypt.compare(password, userMatch.passwordHash);
-      } else if (password === 'user@1025' || password === 'password123') {
-        // Fallback for legacy user without passwordHash
-        isPasswordValid = true;
-        const newHash = await bcrypt.hash(password, 10);
-        await User.updateOne({ _id: userMatch._id }, { $set: { passwordHash: newHash } });
-      }
+      const isPasswordValid = userMatch.passwordHash
+        ? await bcrypt.compare(password, userMatch.passwordHash)
+        : false;
 
       if (!isPasswordValid) {
         return res.status(401).json({
@@ -164,6 +159,7 @@ exports.login = async (req, res) => {
         user: {
           _id: userMatch._id,
           name: userMatch.name,
+          username: userMatch.username,
           email: userMatch.email,
           role: 'user',
           accountType: userMatch.role || 'student',
@@ -328,6 +324,7 @@ exports.getCurrentUser = async (req, res) => {
       user: {
         _id: user._id,
         name: user.name,
+        username: user.username,
         email: user.email,
         role: 'user',
         accountType: user.role || 'student',

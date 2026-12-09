@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, Sparkles, UserCheck, CheckCircle2 } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle, Sparkles, UserCheck, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
@@ -228,35 +228,13 @@ export default function Login() {
         <div style={{ marginTop: '1.75rem', paddingTop: '1.25rem', borderTop: '1px dashed var(--border-main)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '0.65rem' }}>
             <Sparkles size={14} color="var(--forest-green)" />
-            <span>DEVELOPMENT & DEMO CREDENTIALS:</span>
+            <span>SAMPLE EVALUATION ACCOUNTS:</span>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
             <button
               type="button"
-              onClick={() => fillDemo('admin@123', 'admin@1025')}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                padding: '0.55rem 0.75rem',
-                borderRadius: '8px',
-                border: '1px solid var(--border-main)',
-                backgroundColor: 'var(--sage-accent)',
-                cursor: 'pointer',
-                textAlign: 'left'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--sage-text)', fontWeight: 700, fontSize: '0.74rem' }}>
-                <ShieldCheck size={13} />
-                <span>Admin Demo</span>
-              </div>
-              <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: '0.15rem' }}>admin@123</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => fillDemo('user1@lostfind.in', 'user@1025')}
+              onClick={() => fillDemo('user1@lostfind.in', 'Reclaim@123')}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -271,9 +249,32 @@ export default function Login() {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.74rem' }}>
                 <UserCheck size={13} />
-                <span>User Demo</span>
+                <span>Student Demo</span>
               </div>
               <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: '0.15rem' }}>user1@lostfind.in</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => fillDemo('faculty@lostfind.in', 'Reclaim@123')}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                padding: '0.55rem 0.75rem',
+                borderRadius: '8px',
+                border: '1px solid var(--border-main)',
+                backgroundColor: 'var(--bg-subtle)',
+                cursor: 'pointer',
+                textAlign: 'left',
+                gridColumn: 'span 1'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.74rem' }}>
+                <UserCheck size={13} />
+                <span>Faculty Demo (Dr. Ananya Rao)</span>
+              </div>
+              <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: '0.15rem' }}>faculty@lostfind.in</span>
             </button>
           </div>
         </div>

@@ -14,8 +14,10 @@ exports.getClaims = async (req, res) => {
     if (status && status !== 'all') {
       filter.status = status;
     }
-    if (claimantId) {
+    if (req.user.role === 'admin' && claimantId) {
       filter.claimantId = claimantId;
+    } else if (req.user.role !== 'admin') {
+      filter.claimantId = req.user.id;
     }
 
     const claims = await Claim.find(filter)
@@ -41,8 +43,8 @@ exports.getClaims = async (req, res) => {
 // POST /api/claims
 exports.createClaim = async (req, res) => {
   try {
-    const { itemId, claimantId, evidence, proofImageUrl, reason } = req.body;
-    const effectiveClaimantId = (req.user && req.user.id) || claimantId || 'USR0001';
+    const { itemId, evidence, proofImageUrl, reason } = req.body;
+    const effectiveClaimantId = req.user.id;
 
     if (!itemId || (!evidence && !reason)) {
       return res.status(400).json({
@@ -54,6 +56,18 @@ exports.createClaim = async (req, res) => {
     const item = await Item.findById(itemId);
     if (!item) {
       return res.status(404).json({ success: false, message: 'Item not found' });
+    }
+    if (item.type !== 'found') {
+      return res.status(400).json({ success: false, message: 'Claims can only be filed for found items' });
+    }
+
+    const existingClaim = await Claim.findOne({
+      itemId,
+      claimantId: effectiveClaimantId,
+      status: { $in: ['pending', 'under_review', 'approved'] }
+    });
+    if (existingClaim) {
+      return res.status(409).json({ success: false, message: 'You already have an active claim for this item' });
     }
 
     const newClaim = new Claim({
@@ -110,8 +124,12 @@ exports.createClaim = async (req, res) => {
 // PUT /api/claims/:id
 exports.updateClaimStatus = async (req, res) => {
   try {
-    const { status, reviewNotes, reviewedBy, comments } = req.body;
-    const reviewer = (req.user && req.user.id) || reviewedBy || 'USR0001';
+    const { status, reviewNotes, comments } = req.body;
+    const allowedStatuses = ['pending', 'under_review', 'approved', 'rejected', 'returned'];
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: 'A valid claim status is required' });
+    }
+    const reviewer = req.user.id;
 
     const claim = await Claim.findById(req.params.id);
     if (!claim) {
@@ -127,9 +145,9 @@ exports.updateClaimStatus = async (req, res) => {
     await claim.save();
 
     // If approved, update item status to claimed/returned
-    if (status === 'approved') {
+    if (status === 'approved' || status === 'returned') {
       await Item.findByIdAndUpdate(claim.itemId, {
-        status: 'claimed',
+        status: status === 'returned' ? 'returned' : 'claimed',
         resolutionDate: new Date()
       });
     }

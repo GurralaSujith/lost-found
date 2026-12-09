@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
     default: () => 'USR' + Date.now().toString().slice(-4) + Math.floor(Math.random() * 10) 
   },
   name: { type: String, required: true, trim: true },
+  username: { type: String, trim: true, lowercase: true, sparse: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   passwordHash: { type: String },
   role: { type: String, default: 'user' },

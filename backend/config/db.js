@@ -7,7 +7,6 @@ try {
 }
 
 const mongoose = require('mongoose');
-const { ensureAdminAndDemoUsers } = require('./seedAdmin');
 
 // Explicit database handles
 const DB_NAMES = {
@@ -24,15 +23,15 @@ const getDb = (dbName) => {
 
 const connectDB = async () => {
   try {
-    const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI;
+    const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || process.env.MONGODB_URL;
+    if (!mongoUri) {
+      throw new Error('Missing MongoDB connection string in MONGODB_URI');
+    }
     const conn = await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 15000,
     });
     console.log(`[MongoDB Connected] Host: ${conn.connection.host}`);
     console.log(`[Multi-DB Active] 5 Databases Connected: ${Object.values(DB_NAMES).join(', ')}`);
-
-    // Run seed/verification for admin@123 and demo user passwords
-    await ensureAdminAndDemoUsers(getDb(DB_NAMES.ADMIN), getDb(DB_NAMES.USERS));
 
     return conn;
   } catch (error) {

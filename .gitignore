@@ -1,10 +1,12 @@
 # Dependencies
 node_modules/
+**/node_modules/
 backend/node_modules/
 frontend/node_modules/
 
 # Production build artifacts
 dist/
+build/
 frontend/dist/
 dist-ssr/
 *.local
@@ -48,6 +50,16 @@ ehthumbs.db
 # Testing & Coverage
 coverage/
 .nyc_output/
+.cache/
+.vite/
+
+# Temporary files and local database exports
+*.tmp
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*.dump
 
 # Root local scratch scripts and temporary root package files
 /check_db.js

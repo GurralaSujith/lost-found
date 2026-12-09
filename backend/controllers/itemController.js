@@ -2,46 +2,41 @@ const Item = require('../models/Item');
 const User = require('../models/User');
 const Category = require('../models/Category');
 const Location = require('../models/Location');
+const Claim = require('../models/Claim');
 const Match = require('../models/Match');
 const Notification = require('../models/Notification');
 const AuditLog = require('../models/AuditLog');
 
-// Helper to calculate similarity score
 const calculateSimilarity = (itemA, itemB) => {
   let score = 0;
   const reasons = [];
 
-  // Category match
   if (itemA.categoryId && itemB.categoryId && itemA.categoryId.toString() === itemB.categoryId.toString()) {
     score += 40;
     reasons.push('Same category match');
   }
 
-  // Brand match
   if (itemA.brand && itemB.brand && itemA.brand.trim().toLowerCase() === itemB.brand.trim().toLowerCase()) {
     score += 25;
     reasons.push(`Exact brand match: ${itemA.brand}`);
   }
 
-  // Location match
   if (itemA.locationId && itemB.locationId && itemA.locationId.toString() === itemB.locationId.toString()) {
     score += 20;
     reasons.push('Reported at the same campus facility');
   }
 
-  // Color match
   if (itemA.color && itemB.color && (
-    itemA.color.toLowerCase().includes(itemB.color.toLowerCase()) || 
+    itemA.color.toLowerCase().includes(itemB.color.toLowerCase()) ||
     itemB.color.toLowerCase().includes(itemA.color.toLowerCase())
   )) {
     score += 15;
     reasons.push(`Matching color tones (${itemA.color})`);
   }
 
-  // Tags or title overlap
   const wordsA = (itemA.title + ' ' + (itemA.tags || []).join(' ')).toLowerCase().split(/\s+/);
   const wordsB = (itemB.title + ' ' + (itemB.tags || []).join(' ')).toLowerCase().split(/\s+/);
-  const common = wordsA.filter(w => w.length > 3 && wordsB.includes(w));
+  const common = wordsA.filter(word => word.length > 3 && wordsB.includes(word));
   if (common.length > 0) {
     score = Math.min(100, score + common.length * 5);
     reasons.push(`Keyword correlation: ${common.slice(0, 3).join(', ')}`);
@@ -115,24 +110,28 @@ exports.getItemStats = async (req, res) => {
       activeReports,
       possibleMatches,
       pendingClaims,
+      totalClaims,
       recoveredItems
     ] = await Promise.all([
       Item.countDocuments({ type: 'lost' }),
       Item.countDocuments({ type: 'found' }),
       Item.countDocuments({ status: 'active' }),
       Match.countDocuments({ status: { $in: ['potential', 'verified'] } }),
-      Item.countDocuments({ status: 'claimed' }),
-      Item.countDocuments({ status: 'returned' })
+      Claim.countDocuments({ status: { $in: ['pending', 'under_review'] } }),
+      Claim.countDocuments(),
+      Item.countDocuments({ status: { $in: ['returned', 'claimed', 'resolved'] } })
     ]);
 
     res.json({
       success: true,
       stats: {
+        totalItems: totalLost + totalFound,
         totalLost,
         totalFound,
         activeReports,
         possibleMatches,
         pendingClaims,
+        totalClaims,
         recoveredItems
       }
     });
@@ -215,7 +214,6 @@ exports.createItem = async (req, res) => {
       description,
       categoryId,
       locationId,
-      reportedBy,
       color,
       brand,
       tags,
@@ -241,7 +239,7 @@ exports.createItem = async (req, res) => {
       processedTags = tags.split(',').map(t => t.trim()).filter(Boolean);
     }
 
-    const reporter = (req.user && req.user.id) || reportedBy || 'USR0001';
+    const reporter = req.user.id;
 
     const newItem = new Item({
       type: type || 'lost',

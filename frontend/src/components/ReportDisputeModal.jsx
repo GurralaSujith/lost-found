@@ -7,6 +7,7 @@ export default function ReportDisputeModal({ isOpen, onClose, item }) {
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState('');
 
   if (!isOpen || !item) return null;
 
@@ -14,9 +15,9 @@ export default function ReportDisputeModal({ isOpen, onClose, item }) {
     e.preventDefault();
     try {
       setLoading(true);
+      setError('');
       await createReport({
         itemId: item._id,
-        reportedBy: '670011223344556677889901',
         reason,
         notes
       });
@@ -26,7 +27,7 @@ export default function ReportDisputeModal({ isOpen, onClose, item }) {
         onClose();
       }, 1500);
     } catch (err) {
-      console.error(err);
+      setError(err.response?.data?.message || 'Unable to submit the report. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -76,6 +77,7 @@ export default function ReportDisputeModal({ isOpen, onClose, item }) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {error && <p role="alert" style={{ color: 'var(--lost-text)', fontSize: '0.85rem' }}>{error}</p>}
             <div>
               <label className="label-caps" style={{ display: 'block', marginBottom: '0.4rem' }}>
                 Primary Issue Category
